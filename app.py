@@ -1981,6 +1981,11 @@ def search_carpools() -> Any:
     # Require at least one search field
     if not flight_code and not airport_code and not flight_date_raw and not planned_leave_time:
         return jsonify({"error": "At least 1 search field is required", "count": 0, "results": []}), 400
+    # A flight search must name a date: one query would otherwise test a
+    # flight number against every date at once, which makes enumerating
+    # flight numbers (to unmask other users' flights) much cheaper.
+    if flight_code and not flight_date:
+        return jsonify({"error": "Pick a date to search by flight number.", "count": 0, "results": []}), 400
     # A leave time only means something on a given day.
     if planned_leave_time and not flight_date:
         return jsonify({"error": "Pick a date to search by time.", "count": 0, "results": []}), 400

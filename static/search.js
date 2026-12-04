@@ -51,11 +51,11 @@ results?.addEventListener('click', (e) => {
 
 const dateLabel = searchForm?.querySelector('[name="departure_date"]')?.closest('label');
 
-function showDateError() {
+function showDateError(text) {
   dateLabel?.classList.add('field-invalid');
   results.innerHTML = `
     <div class="message message-error mt-2" role="alert">
-      Pick a date to search by time. The time finds carpools leaving within 2 hours of it on that day.
+      ${escapeHtml(text)}
     </div>`;
   (dateLabel?.querySelector('.us-date-text') || dateLabel?.querySelector('input'))?.focus();
 }
@@ -226,7 +226,12 @@ searchForm?.addEventListener('submit', async (e) => {
   }
   // A time window only makes sense on a given day.
   if (pt && !dd) {
-    showDateError();
+    showDateError('Pick a date to search by time. The time finds carpools leaving within 2 hours of it on that day.');
+    return;
+  }
+  // The server requires a date with a flight number (it limits flight-number lookups).
+  if (fc && !dd) {
+    showDateError('Pick a date to search by flight number.');
     return;
   }
 
