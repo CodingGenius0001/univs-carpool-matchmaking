@@ -119,8 +119,8 @@ AIRPORT_CODE_PATTERN = re.compile(r"^[A-Z]{3}$")
 # Terms of Service & EULA (templates/_terms_body.html). Bump the version for
 # any material change: everyone is asked to agree again at their next sign-in,
 # and the version each user accepted is recorded in the users table.
-TERMS_VERSION = "4.2"
-TERMS_EFFECTIVE = "October 13, 2026"
+TERMS_VERSION = "4.3"
+TERMS_EFFECTIVE = "December 4, 2026"
 # Where legal notices, opt-outs and privacy requests go (shown in the Terms
 # and Privacy Policy). Never a public repository.
 LEGAL_CONTACT_EMAIL = os.getenv("LEGAL_CONTACT_EMAIL", "").strip() or "legal-campus2air@proton.me"
@@ -143,6 +143,11 @@ SUSPENSION_RETENTION = timedelta(days=3 * 365)
 MAX_BAN_REASON_LENGTH = 300
 JOIN_LIMIT_COUNT = 2
 JOIN_LIMIT_WINDOW = timedelta(hours=24)
+# Searches that include a flight number reveal that exact flight on matching
+# carpools, so they are rate-limited per user to stop anyone enumerating
+# flight numbers (UA0001, UA0002, ...) to unmask other users' flights.
+FLIGHT_SEARCH_LIMIT = 30
+FLIGHT_SEARCH_WINDOW = timedelta(hours=24)
 # Search treats leave times within this many minutes of each other as a match.
 LEAVE_TIME_WINDOW_MINUTES = 120
 
@@ -765,6 +770,32 @@ class DBAdapter:
             )
             cur.execute("CREATE INDEX IF NOT EXISTS idx_join_log_user ON join_log (user_email, joined_at)")
 
+        # When a user ran a search that included a flight number, for the
+        # flight search rate limit. The flight number itself is not stored, so
+        # this never ties a flight to a person. Pruned after the window.
+        if use_mysql:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS flight_search_log (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_email VARCHAR(255) NOT NULL,
+                    searched_at VARCHAR(64) NOT NULL,
+                    INDEX idx_flight_search_user (user_email, searched_at)
+                )
+                """
+            )
+        else:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS flight_search_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_email TEXT NOT NULL,
+                    searched_at TEXT NOT NULL
+                )
+                """
+            )
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_flight_search_user ON flight_search_log (user_email, searched_at)")
+
         # Flight numbers of a carpool's riders, collected when they join. Stored
         # per carpool only (no user column) so a flight is never tied to a person.
         if use_mysql:
@@ -1327,6 +1358,7 @@ def _delete_user_data(email: str) -> None:
     _remove_user_from_carpools(email, "")
     db.execute(f"DELETE FROM notifications WHERE user_email = {p}", (email,))
     db.execute(f"DELETE FROM join_log WHERE user_email = {p}", (email,))
+    db.execute(f"DELETE FROM flight_search_log WHERE user_email = {p}", (email,))
     db.execute(f"DELETE FROM activity_log WHERE user_email = {p}", (email,))
     # Other people's events can mention them ("by x@ucr.edu", "from x@ucr.edu").
     db.execute(f"UPDATE activity_log SET detail = '' WHERE detail LIKE {p}", (f"%{email}%",))
@@ -1345,6 +1377,7 @@ def _clear_all_data() -> None:
     db.execute("DELETE FROM activity_log")
     db.execute("DELETE FROM carpool_history")
     db.execute("DELETE FROM join_log")
+    db.execute("DELETE FROM flight_search_log")
     db.execute("DELETE FROM carpool_flights")
     db.execute("DELETE FROM party_members")
     db.execute("DELETE FROM notifications")
@@ -1416,6 +1449,8 @@ def _cleanup_expired_entries() -> None:
         # Join history is only needed for the rolling join limit window.
         join_log_cutoff = (_now_utc() - JOIN_LIMIT_WINDOW * 2).isoformat()
         db.execute(f"DELETE FROM join_log WHERE joined_at < {p}", (join_log_cutoff,))
+        flight_search_cutoff = (_now_utc() - FLIGHT_SEARCH_WINDOW).isoformat()
+        db.execute(f"DELETE FROM flight_search_log WHERE searched_at < {p}", (flight_search_cutoff,))
         activity_cutoff = (_now_utc() - ACTIVITY_RETENTION).isoformat()
         db.execute(f"DELETE FROM activity_log WHERE created_at < {p}", (activity_cutoff,))
         # Retention promised in the Privacy Policy: notifications go after
@@ -1952,6 +1987,25 @@ def search_carpools() -> Any:
 
     current_user = session.get("user_email", "")
     p = db.placeholder
+
+    if flight_code:
+        # Rate limit: an exact flight search reveals that flight number on
+        # matching carpools (see _visible_flights).
+        since = (_now_utc() - FLIGHT_SEARCH_WINDOW).isoformat()
+        recent = db.query(
+            f"SELECT COUNT(*) AS n FROM flight_search_log WHERE user_email = {p} AND searched_at > {p}",
+            (current_user, since),
+        )
+        if recent and int(recent[0]["n"] or 0) >= FLIGHT_SEARCH_LIMIT:
+            return jsonify({
+                "error": "You've searched by flight number too many times today. "
+                         "Search by airport and date instead, or try again tomorrow.",
+                "count": 0, "results": [],
+            }), 429
+        db.execute(
+            f"INSERT INTO flight_search_log (user_email, searched_at) VALUES ({p}, {p})",
+            (current_user, _now_utc().isoformat()),
+        )
 
     rows = db.query(f"SELECT * FROM carpools WHERE status = {p} ORDER BY created_at DESC", ("active",))
 

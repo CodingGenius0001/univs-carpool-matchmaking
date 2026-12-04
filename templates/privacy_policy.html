@@ -66,7 +66,7 @@
         <a href="{% if user_email %}/start-now{% else %}/{% endif %}" class="eula-close-btn eula-panel-close" aria-label="Close">✕</a>
         <h2>Privacy Policy</h2>
         <p class="card-subtitle">How Campus2Air collects, uses, shares, and protects your information.</p>
-        <p class="policy-meta">Last Updated: October 13, 2026</p>
+        <p class="policy-meta">Last Updated: December 4, 2026</p>
 
         <div class="policy-body">
           <h3>Overview</h3>
@@ -79,6 +79,7 @@
           <ul>
             <li>Your UCR Google account email address (<code>@ucr.edu</code> only), received from Google when you sign in.</li>
             <li>Your name, taken from your Google account when you sign in. We store your first name and last initial.</li>
+            <li>Google also sends us your profile photo link and your Google account ID. We do not store the photo link. The account ID is kept only in your session cookie while you are signed in, and is not saved in our database.</li>
             <li>Your phone number, which you enter when you create or join a carpool.</li>
             <li>A record that you confirmed you are 18 or older and agreed to the Terms of Service: the version you agreed to and when, and when you last confirmed your age. Signing in is not possible without both.</li>
           </ul>
@@ -91,7 +92,8 @@
           <h4>Activity, Notifications and Logs</h4>
           <ul>
             <li>In-app notifications about your carpools (for example, someone joined or a carpool was closed). These are not marketing emails.</li>
-            <li>An application activity log of what happens on the service (see Section 5).</li>
+            <li>An application activity log of what happens on the service (see Section 5). It includes any free-text reason an organizer gives when removing a member or disbanding a carpool.</li>
+            <li>The time of each search you run that includes a flight number, without the flight number itself, to limit how many such searches one account can make (see Section 5).</li>
             <li>Our hosting provider automatically records standard server logs, such as IP address, browser type and the time of each request, for security and troubleshooting.</li>
           </ul>
           <p>We do not collect location data, payment information, or advertising identifiers, and we do not track you across other websites.</p>
@@ -141,10 +143,11 @@
           <ul>
             <li>Carpool listings are automatically deleted at 11:59 PM UTC on the day after the listed date. Their membership records and flight lists are deleted with them, or earlier if the carpool is disbanded or closed.</li>
             <li>A record of which carpools you joined is kept for up to 48 hours to enforce the limit of 2 joins every 24 hours.</li>
+            <li>The times of your searches that include a flight number are kept for 24 hours to enforce the limit on those searches.</li>
             <li>The application activity log is kept for up to 180 days, and only admins can see it. It records events such as signing up, logging in, and creating, joining, leaving or sharing a carpool, linked to your email. It also stores the free-text reason an organizer gives when removing a member or disbanding a carpool, and the email of the person who removed someone or handed over a carpool.</li>
             <li>In-app notifications are deleted after 90 days.</li>
             <li>Your account (email, name, phone number and Terms record) is deleted automatically after 1 year without signing in, if you are not in any carpool. You can ask us to delete it sooner (Section 8).</li>
-            <li>After a carpool ends, a summary without names, emails, phone numbers or notes (flight number, airport, date, seat count, group size and whether it departed or was disbanded) is kept for usage statistics.</li>
+            <li>After a carpool ends, a summary without names, emails, phone numbers or notes (flight number, airport, date, seat count, group size and whether it departed or was disbanded) is kept for usage statistics. These summaries are not linked to any account and only admins can see them. For a group of one or two people, a flight number and date could still point to who traveled, so we treat them as personal information and do not publish them.</li>
             <li>If your account is suspended, a record of the suspension (your email, the date and a short reason) is kept for up to 3 years, or longer only while needed for an active dispute or legal obligation, including after your account is deleted.</li>
             <li>Server logs and database backups are kept by Vercel and TiDB Cloud under their own retention rules (see Section 4).</li>
           </ul>
@@ -152,7 +155,7 @@
 
           <h3>6. No Background Checks</h3>
           <p>Campus2Air does not perform background checks, identity verification beyond requiring a UCR-issued Google account, or screening of any kind. Matching is based only on flight and schedule information.</p>
-          <p>By using Campus2Air, you acknowledge that you are meeting other people at your own discretion and risk. We are a coordination tool, not a vetting service. If someone makes you feel unsafe, stop contact and leave the carpool, and in an emergency call 911. We do not monitor users or handle complaints between users.</p>
+          <p>By using Campus2Air, you acknowledge that you are meeting other people at your own discretion and risk. We are a coordination tool, not a vetting service. If someone makes you feel unsafe, stop contact and leave the carpool, and in an emergency call 911. We do not monitor users or handle complaints about other users&apos; conduct (reports that a user may be under 18 are covered in Section 9).</p>
 
           <h3>7. Data Security, Cookies and Browser Storage</h3>
           <p>We take reasonable technical measures to protect your data, including HTTPS (encrypted connections), restricted database access, and signed session cookies that cannot be altered without detection.</p>
@@ -166,22 +169,22 @@
           <ul>
             <li><strong>Know and access:</strong> ask what personal information we have about you and how it has been used, and get a copy.</li>
             <li><strong>Delete:</strong> ask us to delete your personal information.</li>
-            <li><strong>Correct:</strong> ask us to correct inaccurate information, or ask us to review a suspension.</li>
+            <li><strong>Correct:</strong> ask us to correct inaccurate information. You may also ask us to review your own suspension; we decide at our discretion whether to change it.</li>
             <li><strong>No discrimination:</strong> we will not treat you differently for using these rights.</li>
             <li><strong>Opt out of sale or sharing:</strong> we do not sell or share personal information for advertising, so there is nothing to opt out of.</li>
           </ul>
-          <p><strong>How to make a request.</strong> Email us at {% if legal_contact_email %}<a href="mailto:{{ legal_contact_email }}">{{ legal_contact_email }}</a>{% endif %}. Write from your @ucr.edu address if you can; if you can no longer use it, write from another address and include the @ucr.edu address you used so we can find and verify your account. We aim to respond within 45 days and, if we need more time, will tell you and take up to 45 more days. For a deletion, we remove your account, phone number, notifications, join history and activity-log entries (including mentions of your email in other entries), and take you out of your carpools; carpools you organize are closed and the riders are told the carpool was closed, not why. We keep any suspension record, usage summaries with no personal information, and anything the law requires us to keep. Please do not post requests or personal information publicly.</p>
+          <p><strong>How to make a request.</strong> Email us at {% if legal_contact_email %}<a href="mailto:{{ legal_contact_email }}">{{ legal_contact_email }}</a>{% endif %}. Write from your @ucr.edu address if you can; if you can no longer use it, write from another address and include the @ucr.edu address you used so we can find and verify your account. We aim to respond within 45 days and, if we need more time, will tell you and take up to 45 more days. For a deletion, we remove your account, phone number, notifications, join history, flight-search times and activity-log entries (including mentions of your email in other entries), and take you out of your carpools; carpools you organize are closed and the riders are told the carpool was closed, not why. We keep any suspension record, the usage summaries described in Section 5 (which are not linked to your account, so we cannot find or delete yours), and anything the law requires us to keep. Please do not post requests or personal information publicly.</p>
 
           <h3>9. Age Requirement</h3>
-          <p>Campus2Air is only for people 18 and older, and you must confirm that you are 18 or older to sign in. We do not knowingly collect personal information from anyone under 18. If you believe someone under 18 is using the service, contact us and we will delete their account.</p>
+          <p>Campus2Air is only for people 18 and older, and you must confirm that you are 18 or older to sign in. We do not knowingly collect personal information from anyone under 18. If you believe someone under 18 is using the service, you may tell us. We are not required to investigate, but if we learn that an account belongs to someone under 18, we will delete it.</p>
 
           <h3>10. Changes to This Policy</h3>
-          <p>We may update this Privacy Policy from time to time. When we do, we will update the &ldquo;Last Updated&rdquo; date at the top of this page. Continued use of Campus2Air after any changes are posted constitutes your acceptance of the revised policy.</p>
+          <p>We may update this Privacy Policy from time to time. When we do, we will update the &ldquo;Last Updated&rdquo; date at the top of this page. This Policy is part of the Terms of Service, so it changes the same way they do (Terms Section 28): for a material change, we will ask you to agree again the next time you sign in, and you cannot keep using Campus2Air unless you do. Non-material changes, such as clarifications, take effect when posted.</p>
           <p>We will not make retroactive changes that reduce your rights without clear notice.</p>
 
           <h3>11. Contact</h3>
           <p>Questions, data requests, or concerns about this Privacy Policy can be sent by email to {% if legal_contact_email %}<a href="mailto:{{ legal_contact_email }}">{{ legal_contact_email }}</a>{% endif %}. The maintainers check this inbox about once a month. Please do not post requests or personal information publicly (for example, in the project&apos;s code repository).</p>
-          <p class="policy-meta">&copy; 2026 Campus2Air. All Rights Reserved.</p>
+          <p class="policy-meta">&copy; 2026 the Campus2Air maintainers. All rights reserved.</p>
         </div>
       </section>
     </main>
