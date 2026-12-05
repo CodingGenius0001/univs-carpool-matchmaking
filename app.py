@@ -119,8 +119,8 @@ AIRPORT_CODE_PATTERN = re.compile(r"^[A-Z]{3}$")
 # Terms of Service & EULA (templates/_terms_body.html). Bump the version for
 # any material change: everyone is asked to agree again at their next sign-in,
 # and the version each user accepted is recorded in the users table.
-TERMS_VERSION = "4.3"
-TERMS_EFFECTIVE = "December 4, 2026"
+TERMS_VERSION = "4.4"
+TERMS_EFFECTIVE = "December 5, 2026"
 # Where legal notices, opt-outs and privacy requests go (shown in the Terms
 # and Privacy Policy). Never a public repository.
 LEGAL_CONTACT_EMAIL = os.getenv("LEGAL_CONTACT_EMAIL", "").strip() or "legal-campus2air@proton.me"

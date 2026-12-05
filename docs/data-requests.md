@@ -15,7 +15,8 @@ your reply in that mailbox; it is your record that you handled it.
   user anyway, point them to 911/the police; you may suspend the account
   from `/admin` → Students if you choose to, but you don't have to.
 - Keep the published address exactly `legal-campus2air@proton.me`: dispute
-  notices, arbitration opt-outs and the 45-day privacy deadline depend on it.
+  complaints (30 days to resolve informally, Terms §26) and the 45-day
+  privacy deadline depend on it.
   Turning on Proton's phone notifications for that inbox is an easy way not
   to miss anything.
 
